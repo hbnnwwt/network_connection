@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+playwright_backup/
+temp_playwright/
+*.png
+config.json
+version.txt
+find_browser_path.py
