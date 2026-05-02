@@ -98,15 +98,6 @@ def check_network_connection(methods=None):
     return any(result for _, result in results)
 
 
-def _screenshot(page, name):
-    try:
-        path = os.path.join(os.getcwd(), name)
-        asyncio.get_event_loop().run_until_complete(page.screenshot(path=path))
-        logger.info("截图已保存: %s", path)
-    except Exception as e:
-        logger.warning("截图失败: %s", e)
-
-
 async def _find_login_form(page):
     """在当前页面查找登录表单，找到返回 True。"""
     for selector in FORM_SELECTORS:

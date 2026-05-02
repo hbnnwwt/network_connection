@@ -1,122 +1,59 @@
 # 网络连接检测和自动登录工具
 
-这是一个Python工具，用于检测网络连接状态，当网络不可用时自动尝试登录校园网网关。
+检测网络连接状态，断网时自动登录校园网网关。
 
-## 功能特点
+## 功能
 
-- 使用多种方法检测网络连接状态（Socket连接和Ping命令）
-- 当网络不可连通时，**自动登录网关**无需手动干预
-- 使用Playwright模拟真实浏览器进行网关登录
+- socket / ping 双重网络检测
+- Playwright 无头浏览器自动登录网关
 - 自动识别并填写登录表单
-- 自动保存登录过程的屏幕截图，便于故障排查
-- 智能检测登录成功状态
-- 详细的调试信息和日志输出
-- 跨平台支持（Windows/Linux/Mac）
-- 可配置的检测间隔和失败尝试次数
-- 图形用户界面，操作简便直观
+- 登录成功双重验证（页面内容 + 网络连通性）
+- 自动保存登录过程截图，便于排查
+- tkinter GUI 图形界面
+- 配置持久化（网关地址、用户名、密码自动保存）
+- 线程安全的 UI 更新
+- 可配置检测间隔和失败重试次数
 
-## 新增功能
-
-- **自动重连**: 检测到网络断开后自动进行重连，无需手动操作
-- **重连计数**: 显示自动重连的次数
-- **可配置失败尝试次数**: 可以设置多少次检测失败后进行自动重连
-- **开关自动重连**: 可以通过界面开启或关闭自动重连功能
-
-## 使用方法
-
-### 基本使用
-
-运行以下命令启动图形界面:
+## 快速开始
 
 ```bash
+pip install -r requirements.txt
+playwright install chromium
 python network_monitor_gui.py
 ```
 
-### 开始自动监测
+## 使用方法
 
-1. 在图形界面中设置好网关地址、用户名和密码
-2. 确认"断网自动重连"已勾选
-3. 设置检测间隔（默认10秒）
-4. 设置失败尝试次数（默认1次）
-5. 点击"开始监测"按钮
+1. 填写网关地址、用户名、密码
+2. 设置检测间隔（默认 10 秒）和失败触发次数（默认 1 次）
+3. 勾选"断网自动重连"
+4. 点击"开始监测"
 
-系统将自动检测网络状态，一旦发现网络断开，将自动尝试登录网关重新连接。
+配置会在启动监测或关闭窗口时自动保存到 `config.json`。
 
-## 配置说明
+## 项目结构
 
-在图形界面中，您可以修改以下配置：
+| 文件 | 说明 |
+|------|------|
+| `network_check.py` | 网络检测 + Playwright 登录核心逻辑 |
+| `network_monitor_gui.py` | tkinter GUI 界面 |
+| `build_exe_no_console.py` | PyInstaller 打包脚本（无控制台） |
+| `build_exe_with_playwright.py` | 打包脚本（含 Playwright 浏览器） |
+| `test_network_disconnected.py` | 手动测试登录 |
+| `requirements.txt` | Python 依赖 |
 
-- **检测间隔(秒)**: 两次网络检测之间的时间间隔
-- **断网自动重连**: 是否启用自动重连功能
-- **失败尝试次数**: 几次连续检测失败后触发自动重连
-- **网关地址**: 校园网登录网关的URL
-- **用户名**: 登录网关的用户名
-- **密码**: 登录网关的密码
+## 依赖
 
-## 依赖安装
-
-首先安装所需的Python库：
-
-```bash
-pip install playwright tkinter
-```
-
-然后安装Playwright浏览器：
-
-```bash
-playwright install
-```
-
-## 故障排查
-
-登录过程中会自动保存以下截图文件，可用于故障排查：
-
-- `login_page.png`: 初始登录页面
-- `before_click.png`: 点击登录按钮前
-- `after_click.png`: 点击登录按钮后
-- `login_success.png`: 登录成功状态
-- `login_failed.png`: 登录失败状态
-- `login_error.png`: 发生错误时的状态
-
-## 注意事项
-
-- 校园网网关通常需要在校园网环境中才能访问
-- 如果登录失败，请检查用户名和密码是否正确
-- 如果所有自动尝试都失败，您可能需要手动登录
-- 首次运行时Playwright会自动下载所需的浏览器
-
-## 界面说明
-
-界面主要分为以下几部分：
-
-1. **设置区域**: 配置检测间隔、自动重连和网关登录信息
-2. **状态区域**: 显示当前网络状态、上次检测时间、监测状态和重连次数
-3. **操作按钮**: 开始/停止监测、立即检测和立即登录
-4. **日志区域**: 显示实时日志信息
-
-## 技术说明
-
-该工具主要由以下函数组成：
-
-1. `check_internet_with_socket()`: 使用Socket连接检测网络
-2. `check_internet_with_ping()`: 使用Ping命令检测网络
-3. `check_network_connection()`: 综合使用多种方法检测网络
-4. `login_gateway_with_playwright()`: 使用Playwright模拟浏览器登录网关
-5. `login_gateway()`: 登录网关的同步包装函数
-
-## 依赖库
-
-- socket
-- subprocess
-- platform
-- time
-- asyncio
-- os
+- Python 3.8+
 - playwright
-- urllib.parse
+- tkinter（Python 标准库）
 
-## 安装依赖
+## 截图
 
-```bash
-pip install requests
-``` 
+登录过程中自动生成以下截图：
+
+- `login_page.png` — 初始登录页面
+- `before_click.png` — 点击登录按钮前
+- `after_click.png` — 点击登录按钮后
+- `login_success.png` / `login_failed.png` — 结果
+- `login_error.png` — 异常状态
